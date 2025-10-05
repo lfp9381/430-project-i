@@ -1,0 +1,25 @@
+● What dataset are you using?
+
+I am using the 151 Pokemon dataset.
+
+● What work has been completed for this milestone?
+
+The project in its current state demonstrates POST functionality, as well as four distinct GET/HEAD endpoints - currently, they are only written as 'proof-of-functionality' demo versions, where the keywords are hard-coded.
+
+● What work is left, and how do you plan to complete it?
+
+The rest of the work is mostly on enhancing the client - making the JSONs more readable, granting the user the ability to choose terms to filter by name/type/etc (obviously), possibly displaying the images, and so on. I will also ensure that each endpoint works in tandem with modifying/expanding the dataset, because I haven't tested the site thoroughly yet, and it's possible that I will find new problems.
+
+There is also one bug I'm aware of that I still need to sort out - a POST will result in a lot of 'null' values being added to the dataset.
+
+This milestone submission IS MISSING implementation to POST using JSON format, which I will include for the final submission.
+
+I might also include additional 'GET' features, I feel that the ones I included are somewhat uninspired and a more interesting one could definitely help improve the project's feel.
+
+● Do you have a plan for going above and beyond? If so, what is it?
+
+Not necessarily very far above and beyond, but I'd possibly like to display the information about each pokemon alongside their images in a long, scrollable list of horizontal entries - maybe even color-coding each entry box based on the Pokemon's type. The user interface will be much neater.
+
+● If you used any borrowed code or code fragments, where did you get them from? What do the code fragments do? Where are they in your code?
+
+This code is written using code I received from my professor during office hours as a basis, that has been refactored to work with an external JSON, with added functionality and repurposed GET and POST features.
