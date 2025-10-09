@@ -41,9 +41,10 @@ const getPokemonByType = (request, response, userFilter) => {
 
   // Enables checking for double-typed Pokemon
   const searchTerm = userFilter.toLowerCase().split(',');
-  for (const searchType of searchTerm) {
-    dexy = dexy.filter((m) => m.type.some((t) => t.toLowerCase() === searchType.toLowerCase()));
-  }
+  dexy = dexy.filter((m) => {
+    const type = m.type.map((y) => y.toLowerCase());
+    return searchTerm.every((t) => type.includes(t.toLowerCase()));
+  });
 
   const responseJson = {
     dex: dexy,
@@ -58,9 +59,10 @@ const getPokemonByWeakness = (request, response, userFilter) => {
 
   // Enables checking for any amount of weaknesses
   const searchTerm = userFilter.toLowerCase().split(',');
-  for (const searchWeak of searchTerm) {
-    dexy = dexy.filter((m) => m.weaknesses.some((t) => t.toLowerCase() === searchWeak.toLowerCase()));
-  }
+  dexy = dexy.filter((m) => {
+    const weak = m.weaknesses.map((w) => w.toLowerCase());
+    return searchTerm.every((t) => weak.includes(t.toLowerCase()));
+  });
 
   const responseJson = {
     dex: dexy,
