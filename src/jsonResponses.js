@@ -1,4 +1,6 @@
+const { webcrypto } = require('crypto');
 const fs = require('fs');
+const { watch } = require('fs/promises');
 //const dex = {};
 
 // Loading JSON asynchronously
@@ -34,15 +36,15 @@ const getPokemon = (request, response) => {
     return respond(request, response, 200, responseJson);
 };
 
-// GET for returning all pokemon of a specific type
-// !!! Currently hardcoded to only search for Fire type for demonstration purposes
-const getPokemonByType = (request, response) => {
+// GET for returning all pokemon of a specific type or types
+const getPokemonByType = (request, response, userFilter) => {
 
-    let dexy = {};
-    for (let mon in dex) {
-        if ((JSON.stringify(dex[mon].type)).includes("Fire")) {
-            dexy[dex[mon].id] = dex[mon];
-        }
+    let dexy = dex;
+
+    // Enables checking for double-typed Pokemon
+    let searchTerm = userFilter.toLowerCase().split(',');
+    for (let searchType of searchTerm) {
+        dexy = dexy.filter(m => m.type.some(t => t.toLowerCase() === searchType.toLowerCase()));
     }
 
     const responseJson = {
@@ -52,15 +54,15 @@ const getPokemonByType = (request, response) => {
     return respond(request, response, 200, responseJson);
 };
 
-// GET for returning all pokemon with a specific weakness
-// !!! Currently hardcoded to only search for Bug weakness for demonstration purposes
-const getPokemonByWeakness = (request, response) => {
+// GET for returning all pokemon with a specific weakness or weaknesses
+const getPokemonByWeakness = (request, response, userFilter) => {
 
-    let dexy = {};
-    for (let mon in dex) {
-        if ((JSON.stringify(dex[mon].weaknesses)).includes("Bug")) {
-            dexy[dex[mon].id] = dex[mon];
-        }
+    let dexy = dex;
+
+    // Enables checking for any amount of weaknesses
+    let searchTerm = userFilter.toLowerCase().split(',');
+    for (let searchWeak of searchTerm) {
+        dexy = dexy.filter(m => m.weaknesses.some(t => t.toLowerCase() === searchWeak.toLowerCase()));
     }
 
     const responseJson = {
@@ -71,17 +73,10 @@ const getPokemonByWeakness = (request, response) => {
 };
 
 // GET for returning pokemon by name
-// !!! Currently hardcoded to only search for 'King' for demonstration purposes
-const getPokemonByName = (request, response) => {
+const getPokemonByName = (request, response, userFilter) => {
 
-    let searchTerm = 'king'.toLowerCase();
-
-    let dexy = {};
-    for (let mon in dex) {
-        if ((JSON.stringify(dex[mon].name)).toLowerCase().includes(searchTerm)) {
-            dexy[dex[mon].id] = dex[mon];
-        }
-    }
+    let searchTerm = userFilter.toLowerCase();
+    const dexy = dex.filter(m => m.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
     const responseJson = {
         dex: dexy,
@@ -103,8 +98,6 @@ const notFound = (request, response) => {
 // Code after server instructs to add a pokemon
 const addPokemon = (request, response) => {
 
-    let id = request.body.num - 1;
-
     // 400 - Missing name and/or number
     if (!request.body || (!request.body.name && !(dex[id])) || !request.body.num) {
         return respond(request, response, 400, {
@@ -114,23 +107,25 @@ const addPokemon = (request, response) => {
     }
 
     // 204 - Matches existing number - so, update that Pokemon
-    if (dex[id]) {
+    const idCheck = dex.find(p => Number(p.num) === Number(request.body.num));
+    console.log(idCheck)
+    console.log(request.body.num)
+    if (idCheck) {
 
         // If user inputted a value for a field, change that Pokemon's value for that field
-        if (request.body.name) { dex[id].name = request.body.name; }
-        if (request.body.img) { dex[id].img = request.body.img; }
-        if (request.body.type) { dex[id].type = request.body.type; }
-        if (request.body.height) { dex[id].height = request.body.height; }
-        if (request.body.weight) { dex[id].weight = request.body.weight; }
-        if (request.body.weaknesses) { dex[id].weaknesses = request.body.weaknesses; }
-        if (request.body.next_evolution) { dex[id].next_evolution = request.body.next_evolution; }
+        if (request.body.name) { idCheck.name = request.body.name; }
+        if (request.body.img) { idCheck.img = request.body.img; }
+        if (request.body.type) { idCheck.type = request.body.type; }
+        if (request.body.height) { idCheck.height = request.body.height; }
+        if (request.body.weight) { idCheck.weight = request.body.weight; }
+        if (request.body.weaknesses) { idCheck.weaknesses = request.body.weaknesses; }
+        if (request.body.next_evolution) { idCheck.next_evolution = request.body.next_evolution; }
         return respond(request, response, 204);
     }
 
     // 201 - Otherwise, success. New Pokemon to be added
-    // Instead of ID-ing the data by the name (obj[request.body.name]) we will use an internally tracked ID number
-    dex[id] = {
-        id: request.body.num, // ID is assigned 'automatically' based on number
+    newPokemon = {
+        id: dex.length + 1, // ID is assigned 'automatically' based on dex length
         name: request.body.name,
         num: request.body.num,
         img: request.body.img,
@@ -139,9 +134,11 @@ const addPokemon = (request, response) => {
         weight: request.body.weight,
         weaknesses: request.body.weaknesses,
         next_evolution: request.body.next_evolution,
-    };
+    }
 
-    return respond(request, response, 201, { newPokemon: dex[id] });
+    dex.push(newPokemon);
+
+    return respond(request, response, 201, { newPokemon: newPokemon });
 }
 
 module.exports = {

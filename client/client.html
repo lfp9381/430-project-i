@@ -5,7 +5,14 @@
   <title>Pokemon API</title>
   <link rel="stylesheet" type="text/css" href="/style.css">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bigshot+One&family=Figtree:ital,wght@0,300..900;1,300..900&family=Joan&family=Kanit&family=Righteous&display=swap"
+    rel="stylesheet">
+
   <script>
+    // Handles response sent back by the server and displays a message to the client
     const handleResponse = async (response, method) => {
       const content = document.querySelector('#content');
 
@@ -40,26 +47,40 @@
       }
     };
 
+    // Contacts the server with POST requests
     const postRequestHandler = async (pokemonForm) => {
       const url = pokemonForm.getAttribute('action');
       const method = pokemonForm.getAttribute('method');
 
-      // const id = pokemonForm.querySelector(`#idField`).value;
-      const num = pokemonForm.querySelector(`#numField`).value;
-      const name = pokemonForm.querySelector(`#nameField`).value;
-      const img = pokemonForm.querySelector(`#imgField`).value;
-      const type = pokemonForm.querySelector(`#typeField`).value;
-      const height = pokemonForm.querySelector(`#heightField`).value;
-      const weight = pokemonForm.querySelector(`#weightField`).value;
-      const weaknesses = pokemonForm.querySelector(`#weaknessesField`).value;
-      const next_evolution = pokemonForm.querySelector(`#next_evolutionField`).value;
+      let contentType;
+      let body;
 
-      const body = `name=${name}&num=${num}&img=${img}&type=${type}&height=${height}&weight=${weight}&weaknesses=${weaknesses}&next_evolution=${next_evolution}`;
+      const jsonPokemon = pokemonForm.querySelector(`#jsonPokemon`).value;
+      if (jsonPokemon) {
+        contentType = 'application/json';
+        body = jsonPokemon;
+      }
+      
+      else {
+        contentType = 'application/x-www-form-urlencoded'
+
+        const num = pokemonForm.querySelector(`#numField`).value;
+        const name = pokemonForm.querySelector(`#nameField`).value;
+        const img = pokemonForm.querySelector(`#imgField`).value;
+        const type = pokemonForm.querySelector(`#typeField`).value;
+        const height = pokemonForm.querySelector(`#heightField`).value;
+        const weight = pokemonForm.querySelector(`#weightField`).value;
+        const weaknesses = pokemonForm.querySelector(`#weaknessesField`).value;
+        const next_evolution = pokemonForm.querySelector(`#next_evolutionField`).value;
+
+        body = `name=${name}&num=${num}&img=${img}&type=${type}&height=${height}&weight=${weight}&weaknesses=${weaknesses}&next_evolution=${next_evolution}`;
+      }
+
       const response = await fetch(url, {
         method: method,
         body: body,
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Type': contentType,
           'Content-Length': body.length,
         }
       });
@@ -67,9 +88,14 @@
       handleResponse(response, method);
     };
 
+    // Contacts the server with GET requests
     const getRequestHandler = async (getForm) => {
-      const url = getForm.querySelector('#urlField').value;
+      const baseUrl = getForm.querySelector('#urlField').value;
       const method = getForm.querySelector('#methodSelect').value;
+      const userFilter = getForm.querySelector('#userFilter').value;
+
+      const url = new URL(baseUrl, window.location.origin);
+      url.searchParams.set('userFilter', userFilter);
 
       const response = await fetch(url, {
         method: method,
@@ -82,6 +108,7 @@
       const pokemonForm = document.querySelector('#pokemonForm');
       const getForm = document.querySelector('#getForm');
 
+      // POST with application/x-www-form-urlencoded type
       const submitPokemonForm = (e) => {
         e.preventDefault();
         postRequestHandler(pokemonForm);
@@ -89,6 +116,7 @@
       }
       pokemonForm.addEventListener('submit', submitPokemonForm);
 
+      // GET post
       const submitGetForm = (e) => {
         e.preventDefault();
         getRequestHandler(getForm);
@@ -102,12 +130,11 @@
 
 <body>
   <section id="top">
-    <h3>Basic Pokemon API</h3>
+    <h3 style="margin-bottom:0">Basic Pokemon API</h3>
+    <h5 style="margin-top:0; margin-bottom:0;">*Separate values by comma!*</h5>
+    <h5 style="margin-top:0"><a href="documentation.html">View Documentation</a></h5>
 
     <form id="pokemonForm" action="/addPokemon" method="post">
-
-      <!-- <label for="id">ID: </label>
-      <input id="idField" type="number" name="id" min="1" max="1025" step="1" /> -->
 
       <label for="num">Number: </label>
       <input id="numField" type="text" name="num" placeholder="004" /><br>
@@ -118,7 +145,7 @@
       <label for="img">Image Link: </label>
       <input id="imgField" type="text" name="img" placeholder="http://www.serebii.net/pokemongo/pokemon/004.png" /><br>
 
-      <!-- Type is text! But field should become a list! -->
+      <!-- Type is text but field becomes a list later -->
       <label for="type">Type(s): </label>
       <input id="typeField" type="text" name="type" placeholder="Fire" /><br>
 
@@ -128,25 +155,34 @@
       <label for="weight">Weight: </label>
       <input id="weightField" type="text" name="weight" placeholder="8.5 kg" /><br>
 
-      <!-- Type is text! But field should become a list! -->
+      <!-- Type is text but field becomes a list later -->
       <label for="weaknesses">Weakness(es): </label>
       <input id="weaknessesField" type="text" name="weaknesses" placeholder="Water,Ground,Rock" /><br>
 
-      <!-- Type is text! But field should become a list! -->
+      <!-- Type is text but field becomes a list later -->
       <label for="next_evolution">Next Evolution: </label>
-      <input id="next_evolutionField" type="text" name="next_evolution" placeholder="Charmeleon,Charizard" /><br>
+      <input id="next_evolutionField" type="text" name="next_evolution" placeholder="Charmeleon,Charizard" /><br><br>
 
-      <input type="submit" value="Add Pokemon" />
+      <input type="submit" value="POST +" />
+
+      <label for="jsonPokemon"></label>
+      <input id="jsonPokemon" type="text" name="jsonPokemon" placeholder="Or, directly paste JSON here!" />
     </form>
+
+    <br><br><br>
 
     <form id="getForm" action="/getPokemon" method="get">
       <select id='urlField'>
-        <option value='/getPokemon'>/getPokemon</option>
-        <option value='/getPokemonByType'>Fire Type only</option>
-        <option value='/getPokemonByWeakness'>Bug Weakness only</option>
-        <option value='/getPokemonByName'>Name contains "King"</option>
-        <option value='/notReal'>/notReal</option>
+        <option value='/getPokemon'>GET All Pokemon</option>
+        <option value='/getPokemonByName'>GET by Name</option>
+        <option value='/getPokemonByType'>GET by Type</option>
+        <option value='/getPokemonByWeakness'>GET by Weakness</option>
+        <option value='/notReal'>404 - BAD REQUEST</option>
       </select>
+
+      <label for="userFilter"></label>
+      <input id="userFilter" type="text" name="userFilter" placeholder="Bug, Pikachu, etc." /><br>
+
       <select id="methodSelect">
         <option value="get">GET</option>
         <option value="head">HEAD</option>

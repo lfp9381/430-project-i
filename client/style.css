@@ -1,4 +1,12 @@
-html, body {
+* {
+  font-family: "Figtree", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 450;
+  font-style: normal;
+}
+
+html,
+body {
   height: 100%;
   width: 100%;
   margin: 0;
@@ -18,4 +26,34 @@ html, body {
   margin-top: 100px;
   font-size: 2em;
   text-align: center;
+}
+
+#pokemonForm {
+  margin: auto;
+  width: 20%;
+  position: relative;
+
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+
+  label {
+    position: absolute;
+    left: 0;
+  }
+
+  input {
+    position: absolute;
+    right: 0;
+  }
+
+  input[type="submit"] {
+    width:20%;
+    right:0;
+  }
+
+  #jsonPokemon {
+    width: 75%;
+    left:0;
+  }
 }
