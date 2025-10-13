@@ -5,10 +5,104 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Documentation</title>
+    <link rel="stylesheet" type="text/css" href="/style.css">
 </head>
 
 <body>
-    <h5 style="margin-top:0"><a href="client.html">Back to API</a></h5>
+    <div style="padding:15px;">
+        <h1 style="margin-bottom:0">Documentation</h1>
+        <p>Information about all endpoints included in this project, grouped by relevance. <a href="client.html">Back to
+                API</a></p>
+
+        <hr>
+
+        <p>
+        <h3 style="margin-bottom:5px">/getPokemon - GET, HEAD</h3>
+        Associated Status Code: 200<br>
+        Query Params: method<br>
+        Body Params: N/A<br>
+        Description: Returns an array, in full, of objects representing Pokemon and providing their data (ID, name,
+        number, image link, type(s), height, weight, weakness(es), and any evolutions as objects only providing name and
+        number) - providing the user with a comprehensive list of all available data.<br>
+        </p>
+
+        <p>
+        <h3 style="margin-bottom:5px">/getPokemonByName - GET, HEAD</h3>
+        Associated Status Code: 200<br>
+        Query Params: userFilter, method<br>
+        Body Params: N/A<br>
+        Description: Returns a partial array containing data filtered by the user-provided parameter userFilter, only
+        containing Pokemon whose name fields contain the string defined by userFilter - useful for providing the user
+        with a direct
+        search for a Pokemon, without requiring them to provide knowledge of more complex or specific data. It will
+        always return an array, even if that array is empty, if no matches are found. The search returns all matching
+        results regardless of capitalization.<br>
+        </p>
+
+        <p>
+        <h3 style="margin-bottom:5px">/getPokemonByType - GET, HEAD</h3>
+        Associated Status Code: 200<br>
+        Query Params: userFilter, method<br>
+        Body Params: N/A<br>
+        Description: Returns a partial array containing data filtered by the user-provided parameter userFilter, only
+        containing
+        Pokemon whose type or types match what is provided in the string defined by userFilter - useful for filtering
+        based on user-relevant criteria. It will
+        always return an array, even if that array is empty, if no matches are found. Multiple type values can be
+        searched for at once when separated by a comma
+        (only returning Pokemon that match both types at once), and
+        the search returns all matching results regardless of order or capitalization.<br>
+        </p>
+
+        <p>
+        <h3 style="margin-bottom:5px">/getPokemonByWeakness - GET, HEAD</h3>
+        Associated Status Code: 200<br>
+        Query Params: userFilter, method<br>
+        Body Params: N/A<br>
+        Description: Returns a partial array containing data filtered by the user-provided parameter userFilter, only
+        containing
+        Pokemon whose weakness or weaknesses match what is provided in the string defined by userFilter - useful for
+        filtering
+        based on user-relevant criteria. It will
+        always return an array, even if that array is empty, if no matches are found. Multiple weakness values can be
+        searched for at once when separated by a comma
+        (only returning Pokemon that match both every weakness at once), and
+        the search returns all matching results regardless of order or capitalization.
+        <br>
+        </p>
+
+        <hr>
+
+        <p>
+        <h3 style="margin-bottom:5px">/addPokemon - POST</h3>
+        Associated Status Code: 201 (on create), 204 (on update), 400 (on fail)<br>
+        Query Params: N/A<br>
+        Body Params: jsonPokemon (for JSON contentType), body (for x-www-form-urlencoded contentType) <br>
+        Description: Creates a Pokemon object and adds it to the back of the internal array - useful for logging new
+        data, or updating existing data. Data can be supplied with either MIME type JSON or URL Encoded. If the provided
+        number is already found attached to a Pokemon in the dataset, instead of creating a new object, the existing
+        object will be modified - any fields left blank in this modification will not be updated. The POST requires the
+        provided object to include both a name and a number - if either are missing, the POST will fail, unless a number
+        is provided without a name which matches an existing number, in which case the POST is considered to edit the
+        object with matching number data. Multiple values for type, weakness, and evolution can be entered and separated
+        by comma. If the POST uses the JSON MIME type, invalid JSON will be rejected. All fails return an error message
+        and status code. The added or edited object can afterwards be found in the array using GETs. All fields are
+        strings, arrays of strings (type and weakness), or arrays of objects (evolutions).<br>
+        </p>
+
+        <hr>
+
+        <p>
+        <h3 style="margin-bottom:5px">/notFound - GET, HEAD</h3>
+        Associated Status Code: 404<br>
+        Query Params: N/A<br>
+        Body Params: N/A<br>
+        Description: notFound is the result of a failed GET or HEAD request, which can be directly invoked through the
+        client, or by visiting a nonexistent URL - useful for informing the user that they are attempting to access data
+        or a page that does not exist.<br>
+        </p>
+
+    </div>
 </body>
 
 </html>
